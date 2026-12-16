@@ -1,0 +1,6 @@
+name: oxyra-homes-plugin
+version: '${version}'
+
+main: ru.oxyra.oxyraHomesPlugin.OxyraHomesPlugin
+api-version: '26.2'
+load: POSTWORLD
