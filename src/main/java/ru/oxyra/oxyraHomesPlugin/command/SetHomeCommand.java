@@ -1,33 +1,38 @@
+
 package ru.oxyra.oxyraHomesPlugin.command;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.Location;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import ru.oxyra.oxyraHomesPlugin.dto.PlayerLocation;
+import ru.oxyra.oxyraHomesPlugin.OxyraHomesPlugin;
 
 public class SetHomeCommand implements BasicCommand {
-    @Override
-    public void execute(CommandSourceStack source, String[] args) throws CommandSyntaxException {
-        CommandSender sender = source.getSender();
 
-        if (sender instanceof Player player) {
-            String playerName = player.getName();
-            Location location = player.getLocation();
-            int x = location.getBlockX();
-            int y = location.getBlockY();
-            int z = location.getBlockZ();
-            PlayerLocation playerLocation = new PlayerLocation(playerName,x,y,z);
-            player.sendMessage(playerLocation.toString());
-        } else {
-            sender.sendMessage("Команда только для игроков");
-        }
+    private final OxyraHomesPlugin plugin;
 
+    public SetHomeCommand(OxyraHomesPlugin plugin) {
+        this.plugin = plugin;
     }
 
+    @Override
+    public void execute(CommandSourceStack source, String[] args) {
+        if (!(source.getSender() instanceof Player player)) {
+            return;
+        }
 
+        Location location = player.getLocation();
+        String path = "homes." + player.getUniqueId();
 
+        plugin.getHomes().set(path + ".world", location.getWorld().getName());
+        plugin.getHomes().set(path + ".x", location.getX());
+        plugin.getHomes().set(path + ".y", location.getY());
+        plugin.getHomes().set(path + ".z", location.getZ());
+        plugin.getHomes().set(path + ".yaw", location.getYaw());
+        plugin.getHomes().set(path + ".pitch", location.getPitch());
 
+        plugin.saveHomes();
+
+        player.sendMessage("§aДом успешно установлен!");
+    }
 }
